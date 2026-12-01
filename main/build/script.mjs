@@ -32,7 +32,7 @@ const visionBuild = await esbuild.build({
 })
 
 const mainContext = await esbuild.context({
-  entryPoints: ['src/extensions/bootstrap.ts'],
+  entryPoints: ['src/main.ts'],
   bundle: true,
   minify: !isDev,
   platform: 'node',

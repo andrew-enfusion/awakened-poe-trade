@@ -1,3 +1,5 @@
+publish:
+  - "github"
 productName: "Awakened PoE Trade"
 npmRebuild: false
 toolsets:
