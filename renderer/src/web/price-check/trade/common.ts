@@ -4,6 +4,7 @@ import { AppConfig } from '@/web/Config'
 import type { PriceCheckWidget } from '@/web/overlay/interfaces'
 import { RateLimiter } from './RateLimiter'
 import { ParsedItem } from '@/parser'
+import { createTradeCooldown } from '@/extensions/trade/trade-cooldown'
 export { poeWebApi as getTradeEndpoint } from '@/web/Config'
 
 export interface Account {
@@ -46,15 +47,36 @@ export const RATE_LIMIT_RULES = {
   ]))
 }
 
-export function adjustRateLimits (clientLimits: Set<RateLimiter>, headers: Headers): void {
+const tradeCooldown = createTradeCooldown()
+
+export async function waitForTradeSlot (limiters: Set<RateLimiter>) {
+  tradeCooldown.assertReady()
+  await RateLimiter.waitMulti(limiters)
+  tradeCooldown.assertReady()
+}
+
+export function updateTradeRateLimits (clientLimits: Set<RateLimiter>, response: Response) {
+  if (response.status === 429) {
+    const fallbackSeconds = Math.max(...Array.from(clientLimits, limiter => limiter.window))
+    tradeCooldown.record(response.headers, fallbackSeconds)
+  }
+  adjustRateLimits(clientLimits, response.headers)
+  if (response.status === 429) tradeCooldown.assertReady()
+}
+
+function adjustRateLimits (clientLimits: Set<RateLimiter>, headers: Headers): void {
   if (!headers.has('x-rate-limit-rules')) return
 
   const rules = headers.get('x-rate-limit-rules')!.split(',')
+    .map(rule => rule.trim()).filter(rule => /^[a-z0-9-]+$/i.test(rule))
+  const limits = rules.map(rule => headers.get(`x-rate-limit-${rule}`))
+  const states = rules.map(rule => headers.get(`x-rate-limit-${rule}-state`))
+  if (!rules.length || limits.some(value => !value) || states.some(value => !value)) return
 
   _adjustRateLimits(
     clientLimits,
-    rules.map(rule => headers.get(`x-rate-limit-${rule}`)!).join(','),
-    rules.map(rule => headers.get(`x-rate-limit-${rule}-state`)!).join(',')
+    limits.join(','),
+    states.join(',')
   )
 }
 
@@ -126,6 +148,7 @@ function _adjustRateLimits (clientLimits: Set<RateLimiter>, limitStr: string, st
 }
 
 export function preventQueueCreation (targets: Array<{ count: number, limiters: Iterable<RateLimiter> }>) {
+  tradeCooldown.assertReady()
   const estimatedMillis = Math.max(...targets.map(target => {
     const estimated = RateLimiter.estimateTime(target.count, target.limiters)
     const estimatedCleanState = RateLimiter.estimateTime(target.count, target.limiters, true)

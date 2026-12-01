@@ -72,6 +72,7 @@ import { AppConfig } from '@/web/Config'
 import { FilterPreset } from './filters/interfaces'
 import { PriceCheckWidget } from '../overlay/interfaces'
 import { useLeagues } from '@/web/background/Leagues'
+import { createJewelSearchPreset, JEWEL_SEARCH_PRESET } from '@/extensions/features/jewel-search'
 
 let _showSupportLinksCounter = 0
 
@@ -116,7 +117,7 @@ export default defineComponent({
     watch(() => props.item, (item, prevItem) => {
       const prevCurrency = (presets.value != null) ? itemFilters.value.trade.currency : null
 
-      presets.value = createPresets(item, {
+      const presetOptions = {
         league: leagues.selectedId.value!,
         merchantOnly: widget.value.merchantOnly,
         collapseListings: widget.value.collapseListings,
@@ -127,7 +128,11 @@ export default defineComponent({
           item.info.namespace === prevItem.info.namespace &&
           item.info.refName === prevItem.info.refName
         ) ? prevCurrency : widget.value.defaultCurrency
-      })
+      }
+      const itemPresets = createPresets(item, presetOptions)
+      const jewelPreset = createJewelSearchPreset(item, presetOptions)
+      if (jewelPreset) itemPresets.presets.push(jewelPreset)
+      presets.value = itemPresets
 
       if ((!props.advancedCheck && !widget.value.smartInitialSearch) ||
           (props.advancedCheck && !widget.value.lockedInitialSearch)) {
@@ -176,11 +181,11 @@ export default defineComponent({
       }
     }, { deep: true })
 
-    watch(() => [props.item, JSON.stringify(itemFilters.value.trade)], (curr, prev) => {
-      const cItem = curr[0]; const pItem = prev[0]
-      const cTrade = curr[1]; const pTrade = prev[1]
-
-      if (cItem === pItem && cTrade !== pTrade) {
+    watch(() => [props.item, JSON.stringify(itemFilters.value.trade), presets.value.active] as const, (curr, prev) => {
+      const [item, trade, preset] = curr
+      const [prevItem, prevTrade, prevPreset] = prev
+      if (item === prevItem && trade !== prevTrade &&
+          preset !== JEWEL_SEARCH_PRESET && prevPreset !== JEWEL_SEARCH_PRESET) {
         nextTick(() => {
           doSearch.value = true
         })
@@ -212,6 +217,7 @@ export default defineComponent({
     })
 
     function handleSearchMouseenter (e: MouseEvent) {
+      if (presets.value.active === JEWEL_SEARCH_PRESET) return
       if ((filtersComponent.value.$el as HTMLElement).contains(e.relatedTarget as HTMLElement)) {
         doSearch.value = true
 
@@ -253,6 +259,10 @@ export default defineComponent({
       presets: computed(() => presets.value.presets.map(preset =>
         ({ id: preset.id, active: (preset.id === presets.value.active) }))),
       selectPreset (id: string) {
+        const active = presets.value.active
+        if (id !== active && (id === JEWEL_SEARCH_PRESET || active === JEWEL_SEARCH_PRESET)) {
+          doSearch.value = false
+        }
         presets.value.active = id
       },
       makeTradeLink () {

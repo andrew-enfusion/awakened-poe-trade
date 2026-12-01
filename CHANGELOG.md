@@ -9,6 +9,7 @@ identity and release policy are established.
 
 ### Added
 
+- Added a manual Match jewel mods preset for identified rare PoE1 jewels and Abyss jewels.
 - Added isolated desktop/renderer extension folders, typed item snapshots, lifecycle cleanup and a fork widget registration point.
 - Added a daily/manual upstream source-update workflow that prepares a draft PR, preserves fork contracts and dispatches read-only checks.
 - Added Git fixture tests for merge conflicts, protected files, repeated updates, version reconciliation and pull-request handling.
@@ -34,6 +35,8 @@ identity and release policy are established.
 
 ### Fixed
 
+- Honor trade HTTP 429 cooldowns across search, listing details and bulk exchange in the same renderer.
+- Stop requesting further listing batches when a price check is closed or replaced, and show errors from later batches.
 - Made upstream publication reuse already-disabled inherited workflows without failing on GitHub's non-idempotent disable endpoint.
 - Initialized fork paths before host modules capture file locations, preventing imported assets from using the upstream settings directory.
 - Removed the inherited publisher entry so effective packaging metadata contains only the fork repository.

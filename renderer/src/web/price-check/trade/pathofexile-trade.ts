@@ -3,10 +3,9 @@ import { ItemFilters, StatFilter, FilterOrGroup, INTERNAL_TRADE_IDS, InternalTra
 import { setProperty as propSet } from 'dot-prop'
 import { DateTime } from 'luxon'
 import { Host } from '@/web/background/IPC'
-import { TradeResponse, Account, getTradeEndpoint, adjustRateLimits, RATE_LIMIT_RULES, preventQueueCreation } from './common'
+import { TradeResponse, Account, getTradeEndpoint, updateTradeRateLimits, RATE_LIMIT_RULES, preventQueueCreation, waitForTradeSlot } from './common'
 import { stat, STAT_BY_REF_V2, pseudoStatByRef } from '@/assets/data'
 import { decodeFamilyFromSource as decodeMercenarySupports, SearchMode as MercSearchMode } from '../filters/pseudo/mercenary'
-import { RateLimiter } from './RateLimiter'
 import { ModifierType } from '@/parser/modifiers'
 import { Cache } from './Cache'
 
@@ -791,7 +790,7 @@ export async function requestTradeResultList (body: TradeRequest, leagueId: stri
       { count: 1, limiters: RATE_LIMIT_RULES.FETCH }
     ])
 
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH)
+    await waitForTradeSlot(RATE_LIMIT_RULES.SEARCH)
 
     const response = await Host.proxy(`${getTradeEndpoint()}/api/trade/search/${leagueId}`, {
       method: 'POST',
@@ -801,7 +800,7 @@ export async function requestTradeResultList (body: TradeRequest, leagueId: stri
       },
       body: JSON.stringify(body)
     })
-    adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers)
+    updateTradeRateLimits(RATE_LIMIT_RULES.SEARCH, response)
 
     const _data = await response.json() as TradeResponse<SearchResult>
     if (_data.error) {
@@ -824,10 +823,10 @@ export async function requestResults (
   let data = cache.get<FetchResult[]>(resultIds)
 
   if (!data) {
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH)
+    await waitForTradeSlot(RATE_LIMIT_RULES.FETCH)
 
     const response = await Host.proxy(`${getTradeEndpoint()}/api/trade/fetch/${resultIds.join(',')}?query=${queryId}`)
-    adjustRateLimits(RATE_LIMIT_RULES.FETCH, response.headers)
+    updateTradeRateLimits(RATE_LIMIT_RULES.FETCH, response)
 
     const _data = await response.json() as TradeResponse<{ result: Array<FetchResult | null> }>
     if (_data.error) {

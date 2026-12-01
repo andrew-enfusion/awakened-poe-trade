@@ -1,7 +1,6 @@
 import { DateTime } from 'luxon'
 import { Host } from '@/web/background/IPC'
-import { TradeResponse, Account, getTradeEndpoint, RATE_LIMIT_RULES, adjustRateLimits, tradeTag, preventQueueCreation } from './common'
-import { RateLimiter } from './RateLimiter'
+import { TradeResponse, Account, getTradeEndpoint, RATE_LIMIT_RULES, updateTradeRateLimits, tradeTag, preventQueueCreation, waitForTradeSlot } from './common'
 import { ItemFilters } from '../filters/interfaces'
 import { ParsedItem } from '@/parser'
 import { Cache } from './Cache'
@@ -64,7 +63,7 @@ async function requestTradeResultList (body: TradeRequest, leagueId: string): Pr
       { count: 1, limiters: RATE_LIMIT_RULES.EXCHANGE }
     ])
 
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.EXCHANGE)
+    await waitForTradeSlot(RATE_LIMIT_RULES.EXCHANGE)
 
     const response = await Host.proxy(`${getTradeEndpoint()}/api/trade/exchange/${leagueId}`, {
       method: 'POST',
@@ -74,7 +73,7 @@ async function requestTradeResultList (body: TradeRequest, leagueId: string): Pr
       },
       body: JSON.stringify(body)
     })
-    adjustRateLimits(RATE_LIMIT_RULES.EXCHANGE, response.headers)
+    updateTradeRateLimits(RATE_LIMIT_RULES.EXCHANGE, response)
 
     const _data = await response.json() as TradeResponse<SearchResult>
     if (_data.error) {

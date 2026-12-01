@@ -7,8 +7,9 @@ title: Fork development approach
 Status: the 2026-11-22 [identity pass](./identity.md) implements the
 installation/settings/update isolation from Stage 2 and adds its regression
 tests. The subsequent [extension pass](./extensions-and-updates.md) separates
-fork modules and automates reviewed upstream source updates. Pricing features
-and external companion integration remain proposals. Read
+fork modules and automates reviewed upstream source updates. The first pricing
+extension adds a manual jewel preset inside the existing price checker.
+External companion integration remains a proposal. Read
 [architecture](../ARCHITECTURE.md) and [findings](./review.md) first.
 
 ## Preserve the existing stack

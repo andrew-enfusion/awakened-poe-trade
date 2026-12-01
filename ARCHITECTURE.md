@@ -33,8 +33,8 @@ and overlay tool. A fork does not add PoE2 support automatically.
 
 There is no root npm workspace or root package script. `main` and `renderer`
 have separate package manifests, lockfiles and TypeScript versions. `docs` is a
-separate upstream documentation project (VitePress at the original baseline;
-the pending upstream update migrates it to Astro). Fork documents are outside
+separate upstream documentation project (VitePress at the original baseline,
+now migrated to Astro). Fork documents are outside
 that site so a framework migration does not move or replace our documentation.
 
 ## Startup
@@ -135,6 +135,12 @@ and league as their key; fetched listing entries use result IDs.
 They begin conservatively and adjust from response rate-limit headers, with
 a configurable latency allowance. Queue estimation rejects searches that would
 create too much waiting. The HTTP proxy does not own a shared scheduler.
+
+The jewel preset contributes only filters. The normal listing flow still owns
+search, fetch, caching and result mapping. A shared renderer cooldown blocks new
+trade requests on HTTP 429 until the longest reported delay expires. It uses
+`Retry-After` and active rate-limit state, with the existing limiter window as a
+fallback. It checks both before and after waiting for a request slot.
 
 An additional browser tab or independent companion therefore does not
 automatically share cache or limiter state with the original renderer. This is

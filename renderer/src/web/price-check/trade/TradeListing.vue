@@ -94,7 +94,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, computed, watch, PropType, inject, shallowReactive, shallowRef } from 'vue'
+import { defineComponent, computed, watch, PropType, inject, shallowReactive, shallowRef, onBeforeUnmount } from 'vue'
 import { useI18nNs } from '@/web/i18n'
 import UiErrorBox from '@/web/ui/UiErrorBox.vue'
 import { requestTradeResultList, requestResults, createTradeRequest, PricingResult, SearchResult } from './pathofexile-trade'
@@ -116,6 +116,7 @@ const MIN_GROUPED = 10
 
 function useTradeApi () {
   let searchId = 0
+  onBeforeUnmount(() => { searchId += 1 })
   let collapseMerchant = false
   const error = shallowRef<string | null>(null)
   const searchResult = shallowRef<SearchResult | null>(null)
@@ -154,14 +155,13 @@ function useTradeApi () {
   })
 
   async function search (filters: ItemFilters, stats: FilterOrGroup[]) {
+    const _searchId = ++searchId
     try {
-      searchId += 1
       error.value = null
       searchResult.value = null
       const _fetchResults: PricingResult[] = shallowReactive([])
       fetchResults.value = _fetchResults
 
-      const _searchId = searchId
       const request = createTradeRequest(filters, stats)
       const _searchResult = await requestTradeResultList(request, filters.trade.league)
       if (_searchId !== searchId) {
@@ -201,9 +201,9 @@ function useTradeApi () {
           return fetchMore()
         }
       }
-      return fetchMore()
+      await fetchMore()
     } catch (err) {
-      error.value = (err as Error).message
+      if (_searchId === searchId) error.value = (err as Error).message
     }
   }
 
