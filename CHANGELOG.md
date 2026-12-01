@@ -20,6 +20,8 @@ identity and release policy are established.
 
 ### Changed
 
+- Integrated upstream source [038ff623408d](https://github.com/SnosMe/awakened-poe-trade/commit/038ff623408d164779df060ea067bf66323ef439) while retaining fork extensions.
+
 - Integrated upstream source [db3486768c77](https://github.com/SnosMe/awakened-poe-trade/commit/db3486768c770ed1cb3200f8941d112f44a1b536) while retaining fork extensions.
 
 - Moved fork documentation outside the upstream documentation site to avoid framework-migration conflicts.
