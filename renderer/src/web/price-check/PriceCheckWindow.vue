@@ -87,6 +87,7 @@ import AppTitleBar from '@/web/ui/AppTitlebar.vue'
 import ItemQuickPrice from '@/web/ui/ItemQuickPrice.vue'
 import { PriceCheckWidget, WidgetManager, WidgetSpec } from '../overlay/interfaces'
 import { extensions } from '@/extensions/adapter'
+import application from '../../../../config/application.json'
 
 type ParseError = { name: string; message: string; rawText: ParsedItem['rawText'] }
 
@@ -215,7 +216,10 @@ export default defineComponent({
     })
 
     const leagues = useLeagues()
-    const title = computed(() => leagues.selectedId.value || 'Awakened PoE Trade')
+    const title = computed(() => {
+      const league = leagues.selectedId.value
+      return league ? `${application.productName} · ${league}` : application.productName
+    })
     const stableOrbCost = computed(() => (xchgRate.value) ? Math.round(xchgRate.value) : null)
     const isBrowserShown = computed(() => props.config.wmFlags.includes('has-browser'))
     const overlayKey = computed(() => AppConfig().overlayKey)
