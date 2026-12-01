@@ -9,7 +9,6 @@ identity and release policy are established.
 
 ### Added
 
-- Added a manual Match jewel mods preset for identified rare PoE1 jewels and Abyss jewels.
 - Added isolated desktop/renderer extension folders, typed item snapshots, lifecycle cleanup and a fork widget registration point.
 - Added a daily/manual upstream source-update workflow that prepares a draft PR, preserves fork contracts and dispatches read-only checks.
 - Added Git fixture tests for merge conflicts, protected files, repeated updates, version reconciliation and pull-request handling.
@@ -33,6 +32,10 @@ identity and release policy are established.
 - Disabled application update checks, downloads and installation by default; made `--no-updates` disable all update activity.
 - Pointed fork release/support links and optional future update feeds at the fork repository while preserving upstream attribution.
 - Made package publishing opt-in outside the default command and documentation deployment manually triggered; added host tests to CI.
+
+### Removed
+
+- Removed the experimental Match jewel mods preset, which duplicated the built-in jewel price check.
 
 ### Fixed
 

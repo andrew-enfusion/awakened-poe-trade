@@ -23,7 +23,6 @@
     { "path": "renderer/src/web/overlay/widget-registry.ts", "text": "registry.widgets.push(...extensionWidgets)" },
     { "path": "renderer/src/web/price-check/PriceCheckWindow.vue", "text": "extensions.itemParsed(item.value.value, 'copied')" },
     { "path": "renderer/src/web/price-check/PriceCheckWindow.vue", "text": "extensions.itemParsed(identified, 'identified')" },
-    { "path": "renderer/src/web/price-check/CheckedItem.vue", "text": "createJewelSearchPreset(item, presetOptions)" },
     { "path": "renderer/src/web/price-check/trade/pathofexile-trade.ts", "text": "await waitForTradeSlot(RATE_LIMIT_RULES.SEARCH)" },
     { "path": "renderer/src/web/price-check/trade/pathofexile-trade.ts", "text": "await waitForTradeSlot(RATE_LIMIT_RULES.FETCH)" },
     { "path": "renderer/src/web/price-check/trade/pathofexile-bulk.ts", "text": "await waitForTradeSlot(RATE_LIMIT_RULES.EXCHANGE)" },

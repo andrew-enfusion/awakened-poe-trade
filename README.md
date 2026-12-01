@@ -11,12 +11,6 @@ Fork features now live in dedicated extension folders. A daily upstream workflow
 prepares a protected review branch and draft pull request, with tests dispatched
 before an update is merged. It never replaces `master` automatically.
 
-To compare a rare PoE1 jewel or Abyss jewel, price-check it or paste its item text
-into the browser view. Choose **Match jewel mods**, review the selected mods,
-then press **Search**. The preset selects recognized explicit modifiers at the
-item's rolled values or better when the stat has a meaningful direction. It
-uses the existing trade result list.
-
 - [Architecture and data flow](./ARCHITECTURE.md)
 - [Source review, findings, and validation](./fork-docs/review.md)
 - [Development approach and proposed next steps](./fork-docs/development.md)

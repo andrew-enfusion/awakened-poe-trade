@@ -136,9 +136,8 @@ They begin conservatively and adjust from response rate-limit headers, with
 a configurable latency allowance. Queue estimation rejects searches that would
 create too much waiting. The HTTP proxy does not own a shared scheduler.
 
-The jewel preset contributes only filters. The normal listing flow still owns
-search, fetch, caching and result mapping. A shared renderer cooldown blocks new
-trade requests on HTTP 429 until the longest reported delay expires. It uses
+A shared renderer cooldown blocks new trade requests on HTTP 429 until the
+longest reported delay expires. It uses
 `Retry-After` and active rate-limit state, with the existing limiter window as a
 fallback. It checks both before and after waiting for a request slot.
 
